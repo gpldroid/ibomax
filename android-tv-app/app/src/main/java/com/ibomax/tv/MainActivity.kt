@@ -6,6 +6,7 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +32,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class)
 @Composable
 private fun IboMaxScreen(state: MainUiState, onRefresh: () -> Unit) {
     Surface(
@@ -45,13 +47,14 @@ private fun IboMaxScreen(state: MainUiState, onRefresh: () -> Unit) {
             ) {
                 Text("IBOMax", fontSize = 42.sp, fontWeight = FontWeight.Black, color = Color.White)
                 Spacer(Modifier.height(18.dp))
-                androidx.tv.material3.CircularProgressIndicator()
+                CircularProgressIndicator()
                 Text("جارٍ تجهيز جهازك...", color = Color.LightGray, modifier = Modifier.padding(top = 16.dp))
             }
         } else WelcomeContent(state, onRefresh)
     }
 }
 
+@OptIn(androidx.tv.material3.ExperimentalTvMaterial3Api::class)
 @Composable
 private fun WelcomeContent(state: MainUiState, onRefresh: () -> Unit) {
     Row(
