@@ -6,7 +6,7 @@ export async function onRequestDelete({ request, env, params }) {
     const db = supabase(env);
     const verified = await verifyDevice(db, body);
     if (verified.error) return json({ error: verified.error }, 401);
-    const playlistName = decodeURIComponent(params.id || "");
+    const playlistName = params.id || "";
     if (!playlistName) return json({ error: "اسم القائمة غير صالح." }, 400);
     const { data, error } = await db.from("playlists")
       .delete()
