@@ -1,0 +1,50 @@
+@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  font-family: "Tajawal", system-ui, sans-serif;
+  background: #090d18;
+  color: #eef2ff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+::selection { background: rgba(124, 92, 255, .35); }
+
+.glass {
+  background: linear-gradient(145deg, rgba(20, 28, 47, .94), rgba(13, 19, 33, .94));
+  border: 1px solid rgba(148, 163, 184, .13);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .3);
+  backdrop-filter: blur(18px);
+}
+.field {
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, .2);
+  background: rgba(7, 12, 23, .72);
+  color: #f8fafc;
+  border-radius: 14px;
+  padding: 13px 15px;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.field:focus {
+  border-color: #8b75ff;
+  box-shadow: 0 0 0 3px rgba(124, 92, 255, .14);
+}
+.field::placeholder { color: #64748b; }
+.btn-primary {
+  background: linear-gradient(110deg, #7557f6, #5b43d6);
+  color: white;
+  transition: transform .18s, filter .18s;
+}
+.btn-primary:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.btn-primary:disabled { opacity: .55; cursor: wait; transform: none; }
+.btn-muted { background: rgba(148, 163, 184, .1); border: 1px solid rgba(148, 163, 184, .16); }
