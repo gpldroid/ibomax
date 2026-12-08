@@ -183,5 +183,5 @@ function App() {
 }
 function Field({ label, children }) { return <label className="block space-y-2"><span className="text-sm font-semibold text-slate-300">{label}</span>{children}</label>; }
 function Stat({ icon, label, value }) { return <div className="rounded-2xl border border-white/5 bg-black/15 p-4"><div className="mb-3 flex items-center gap-2 text-slate-500">{icon}<span className="text-xs">{label}</span></div><p className="font-bold text-white">{value}</p></div>; }
-function Alert({ type, children }) { const success = type === "success"; return <div className={\`flex items-start gap-2 rounded-xl border px-3 py-3 text-sm \${success ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300" : "border-rose-500/20 bg-rose-500/10 text-rose-300"}\`}>{success ? <Check size={17} className="mt-0.5 shrink-0" /> : <CircleAlert size={17} className="mt-0.5 shrink-0" />}<span>{children}</span></div>; }
+function Alert({ type, children }) { const success = type === "success"; return <div className={`flex items-start gap-2 rounded-xl border px-3 py-3 text-sm ${success ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300" : "border-rose-500/20 bg-rose-500/10 text-rose-300"}`}>{success ? <Check size={17} className="mt-0.5 shrink-0" /> : <CircleAlert size={17} className="mt-0.5 shrink-0" />}<span>{children}</span></div>; }
 export default App;
