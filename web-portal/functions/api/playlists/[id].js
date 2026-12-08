@@ -1,4 +1,4 @@
-import { json, readBody, supabase, verifyDevice } from "../../../_lib/supabase.js";
+import { json, readBody, supabase, verifyDevice } from "../../_lib/supabase.js";
 
 export async function onRequestDelete({ request, env, params }) {
   try {
