@@ -1,5 +1,4 @@
 import { createClient } from "@supabase/supabase-js";
-import bcrypt from "bcryptjs";
 
 export function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -27,58 +26,42 @@ export async function readBody(request) {
   catch { return null; }
 }
 
+function safeEqual(left, right) {
+  const a = new TextEncoder().encode(String(left));
+  const b = new TextEncoder().encode(String(right));
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
 export async function verifyDevice(db, body) {
-  const deviceId = typeof body?.device_id === "string" ? body.device_id.trim() : "";
+  const deviceId = typeof body?.device_id === "string" ? body.device_id.trim().toUpperCase() : "";
   const deviceKey = typeof body?.device_key === "string" ? body.device_key.trim() : "";
   if (!deviceId || !deviceKey) return { error: "أدخل Device ID وDevice Key." };
 
   const { data, error } = await db.from("devices")
-    .select("device_id, device_key_hash, status, trial_ends_at, created_at")
+    .select("device_id, device_key, status")
     .eq("device_id", deviceId).maybeSingle();
 
   if (error) return { error: "تعذر التحقق من الجهاز. تحقق من إعداد قاعدة البيانات." };
-  if (!data || !data.device_key_hash) return { error: "بيانات الجهاز غير صحيحة." };
-
-  const valid = await bcrypt.compare(deviceKey, data.device_key_hash);
-  if (!valid) return { error: "بيانات الجهاز غير صحيحة." };
-
-  const trialEnded = data.status === "trial" && data.trial_ends_at &&
-    new Date(data.trial_ends_at).getTime() < Date.now();
-  if (data.status === "expired" || trialEnded) {
-    return { error: "انتهت الفترة التجريبية لهذا الجهاز." };
+  if (!data || !safeEqual(deviceKey, data.device_key)) {
+    return { error: "بيانات الجهاز غير صحيحة." };
   }
-  if (!["active", "trial"].includes(data.status)) {
-    return { error: "حالة الجهاز لا تسمح بالوصول." };
+  if (data.status !== "active") {
+    return { error: "الجهاز غير مفعل حالياً. تواصل مع الدعم." };
   }
-
-  return {
-    device: {
-      device_id: data.device_id,
-      status: data.status,
-      trial_ends_at: data.trial_ends_at,
-      created_at: data.created_at,
-    },
-  };
+  return { device: { device_id: data.device_id, status: data.status } };
 }
 
-export function isValidPlaylist(body) {
+export function validatePlaylist(body) {
   const name = typeof body?.name === "string" ? body.name.trim() : "";
-  const hasM3u = typeof body?.m3u_url === "string" && body.m3u_url.trim().length > 0;
-  const hasXtream = ["xtream_host", "xtream_user", "xtream_pass"]
-    .every((key) => typeof body?.[key] === "string" && body[key].trim().length > 0);
+  const m3uUrl = typeof body?.m3u_url === "string" ? body.m3u_url.trim() : "";
   if (!name || name.length > 100) return "اسم القائمة مطلوب (حتى 100 حرف).";
-  if (hasM3u === hasXtream) return "أدخل رابط M3U أو بيانات Xtream Codes فقط.";
-  if (hasM3u) {
-    try {
-      const url = new URL(body.m3u_url);
-      if (!["http:", "https:"].includes(url.protocol)) return "رابط M3U غير صالح.";
-    } catch { return "رابط M3U غير صالح."; }
-  }
-  if (hasXtream) {
-    try {
-      const url = new URL(body.xtream_host);
-      if (!["http:", "https:"].includes(url.protocol)) return "عنوان Xtream غير صالح.";
-    } catch { return "عنوان Xtream غير صالح."; }
-  }
+  if (!m3uUrl || m3uUrl.length > 4096) return "رابط M3U مطلوب.";
+  try {
+    const url = new URL(m3uUrl);
+    if (!["http:", "https:"].includes(url.protocol)) return "رابط M3U غير صالح.";
+  } catch { return "رابط M3U غير صالح."; }
   return null;
 }
