@@ -1,24 +1,20 @@
 # IBOMax Web Portal
 
-بوابة عربية RTL لإدارة قوائم التشغيل المرتبطة بجهاز IBOMax.
+بوابة عربية RTL لإدارة أجهزة IBOMax وقوائم تشغيل M3U.
 
 ## المتطلبات
 
 - Node.js 20 أو أحدث
-- مشروع Supabase يحتوي جدولي `devices` و`playlists`
-- Cloudflare Pages لتشغيل الواجهة وPages Functions
+- Supabase project
+- Cloudflare Pages Functions
 
-## التثبيت والتشغيل المحلي
-
-من جذر المستودع:
+## التشغيل المحلي
 
 ```bash
 cd web-portal
 npm install
 npm run dev
 ```
-
-افتح الرابط الذي يعرضه Vite (غالباً http://localhost:5173).
 
 ## البناء
 
@@ -29,27 +25,35 @@ npm run preview
 
 ## متغيرات Cloudflare Pages
 
-من إعدادات المشروع: **Settings → Variables and Secrets** أضف المتغيرين التاليين لبيئتي Production وPreview:
+في **Settings → Variables and Secrets** أضف المتغيرين إلى بيئتي Production وPreview:
 
 - `SUPABASE_URL`: رابط مشروع Supabase.
-- `SUPABASE_SERVICE_ROLE_KEY`: مفتاح الخدمة السري للمشروع.
+- `SUPABASE_SERVICE_ROLE_KEY`: مفتاح الخدمة السري، ويُحفظ كـ Secret.
 
-لا تضف مفتاح `service_role` إلى ملفات `.env` التي تُرفع إلى GitHub أو إلى متغيرات Vite التي تبدأ بـ `VITE_`. لا يرسل التطبيق هذا المفتاح إلى المتصفح؛ تستخدمه Pages Functions على الخادم فقط.
+لا تضع مفتاح الخدمة في React أو أي متغير يبدأ بـ `VITE_`. تستخدمه Pages Functions على الخادم فقط.
 
-## عقد قاعدة البيانات
+## مخطط قاعدة البيانات المعتمد
 
-تتوقع Pages Functions الأعمدة التالية:
+تعتمد الواجهة والخلفية حصراً على الأعمدة التالية:
 
-- `devices`: `device_id`, `device_key_hash`, `status`, `trial_ends_at`, `created_at`.
-- `playlists`: `id`, `device_id`, `name`, `m3u_url`, `xtream_host`, `xtream_user`, `xtream_pass`, `created_at`.
+- `devices(device_id, device_key, status)`
+- `playlists(device_id, name, m3u_url)`
 
-يجب أن تكون قيمة `device_key_hash` بصيغة bcrypt المتوافقة مع `bcryptjs`. يجب ألا تكون جداول Supabase متاحة مباشرة للمتصفح بمفتاح عام؛ جميع عمليات القراءة والكتابة تمر عبر Pages Functions وتتحقق من بيانات الجهاز.
+مفتاح جدول `playlists` مركب من `device_id` و`name`. يتم تسجيل الجهاز أول مرة عبر:
+
+`POST /api/device/register`
+
+وتتحقق بوابة الويب عبر:
+
+`POST /api/device/login`
+
+أما قراءة القوائم وإضافتها فتتم عبر `POST/PUT /api/playlists` والحذف عبر `DELETE /api/playlists/:name`.
+
+تُنشأ الأجهزة الجديدة بحالة `active`. جميع عمليات قاعدة البيانات تمر عبر Pages Functions باستخدام مفتاح الخدمة، مع تفعيل RLS على الجدولين.
 
 ## Cloudflare Pages
 
 - Root directory: `web-portal`
 - Build command: `npm run build`
-- Build output directory: `dist`
+- Output directory: `dist`
 - Production branch: `main`
-
-بعد ربط المستودع، أضف متغيرات Supabase السرية أعلاه ثم أعد نشر المشروع.
