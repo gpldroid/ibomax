@@ -1,5 +1,5 @@
 name: Build IBOMax Android TV
-# Android build uses JDK 17, Gradle 8.13, and Android SDK 36.
+# Build the TV client against the pinned, AGP 8.13-compatible Compose BOM.
 on:
   push:
     branches: [main]
