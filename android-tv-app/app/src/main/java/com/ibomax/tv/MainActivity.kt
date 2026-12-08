@@ -37,7 +37,7 @@ private fun IboMaxScreen(state: MainUiState, onRefresh: () -> Unit) {
         modifier = Modifier.fillMaxSize(),
         colors = androidx.tv.material3.SurfaceDefaults.colors(containerColor = Color(0xFF090B14))
     ) {
-        if (state.loading && state.deviceId.isEmpty()) {
+        if (state.loading) {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.Center,
