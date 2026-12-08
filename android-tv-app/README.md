@@ -30,3 +30,8 @@ gradle :app:assembleDebug
 ```
 
 GitHub Actions builds app-debug.apk when this directory changes on main.
+
+
+## CI verification
+
+The build workflow validates this module with JDK 17, Gradle 8.13, and Android SDK 36.
