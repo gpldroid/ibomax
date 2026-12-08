@@ -4,8 +4,7 @@ export async function onRequestPost({ request, env }) {
   try {
     const body = await readBody(request);
     if (!body) return json({ error: "بيانات الطلب غير صالحة." }, 400);
-    const db = supabase(env);
-    const result = await verifyDevice(db, body);
+    const result = await verifyDevice(supabase(env), body);
     if (result.error) return json({ error: result.error }, 401);
     return json({ device: result.device });
   } catch (error) {
